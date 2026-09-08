@@ -53,4 +53,45 @@ router.post('/', (req, res) => {
   res.redirect('/ecocash?success=' + encodeURIComponent(`$${amount.toFixed(2)} withdrawal recorded.`));
 });
 
+router.get('/:id/edit', (req, res) => {
+  const withdrawal = db.prepare('SELECT * FROM ecocash_withdrawals WHERE id = ?').get(req.params.id);
+  if (!withdrawal) return res.status(404).render('errors/404', { title: 'Not Found' });
+  res.render('ecocash/edit', { title: 'Edit Ecocash Withdrawal', withdrawal, error: null });
+});
+
+router.post('/:id', (req, res) => {
+  const withdrawal = db.prepare('SELECT * FROM ecocash_withdrawals WHERE id = ?').get(req.params.id);
+  if (!withdrawal) return res.status(404).render('errors/404', { title: 'Not Found' });
+
+  const amount = Math.round((parseFloat(req.body.amount) || 0) * 100) / 100;
+  const note = (req.body.note || '').trim() || null;
+
+  const rerender = (error) => res.status(400).render('ecocash/edit', {
+    title: 'Edit Ecocash Withdrawal', error,
+    withdrawal: { ...withdrawal, amount: req.body.amount, note: req.body.note }
+  });
+
+  if (amount <= 0) {
+    return rerender('Enter an amount greater than $0.');
+  }
+
+  // Editing shouldn't require deleting first — figure out how much room is available for the
+  // new amount by adding this record's current amount back to the balance before comparing.
+  const balance = getEcocashBalance(db);
+  const roomAvailable = Math.round((balance.balance + withdrawal.amount) * 100) / 100;
+  if (amount > roomAvailable) {
+    return rerender(`Amount ($${amount.toFixed(2)}) exceeds the available Ecocash balance ($${roomAvailable.toFixed(2)}).`);
+  }
+
+  db.prepare('UPDATE ecocash_withdrawals SET amount = ?, note = ? WHERE id = ?').run(amount, note, req.params.id);
+  res.redirect('/ecocash?success=' + encodeURIComponent('Withdrawal updated.'));
+});
+
+router.post('/:id/delete', (req, res) => {
+  const withdrawal = db.prepare('SELECT * FROM ecocash_withdrawals WHERE id = ?').get(req.params.id);
+  if (!withdrawal) return res.redirect('/ecocash');
+  db.prepare('DELETE FROM ecocash_withdrawals WHERE id = ?').run(req.params.id);
+  res.redirect('/ecocash?success=' + encodeURIComponent(`$${withdrawal.amount.toFixed(2)} withdrawal deleted — added back to the Ecocash balance.`));
+});
+
 module.exports = router;

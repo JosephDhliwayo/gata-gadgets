@@ -142,6 +142,27 @@ app.get('/', requireLogin, (req, res) => {
   const monthFinancials = getPeriodFinancials(db, monthStart, today);
   const plSeries = getProfitLossSeries(db);
 
+  const paymentMethodLabels = { cash: 'Cash', bank_transfer: 'Bank Transfer', ecocash_usd: 'Ecocash USD', courier: 'Courier' };
+  const paymentByMethodRows = db.prepare(`
+    SELECT rp.payment_method,
+      COALESCE(SUM(CASE WHEN date(r.created_at) BETWEEN date(?) AND date(?) THEN rp.amount ELSE 0 END), 0) AS month_total,
+      COALESCE(SUM(rp.amount), 0) AS all_time_total
+    FROM receipt_payments rp JOIN receipts r ON r.id = rp.receipt_id
+    WHERE r.status = 'completed'
+    GROUP BY rp.payment_method
+  `).all(monthStart, today);
+  const paymentByMethod = Object.keys(paymentMethodLabels).map(method => {
+    const row = paymentByMethodRows.find(r => r.payment_method === method);
+    return {
+      method,
+      label: paymentMethodLabels[method],
+      monthTotal: row ? row.month_total : 0,
+      allTimeTotal: row ? row.all_time_total : 0
+    };
+  });
+  const paymentByMethodMonthSum = Math.round(paymentByMethod.reduce((s, p) => s + p.monthTotal, 0) * 100) / 100;
+  const paymentByMethodAllTimeSum = Math.round(paymentByMethod.reduce((s, p) => s + p.allTimeTotal, 0) * 100) / 100;
+
   const vapidPublicKey = getPublicKey();
   const pushSubscribed = db.prepare('SELECT COUNT(*) AS c FROM push_subscriptions WHERE user_id = ?').get(req.session.user.id).c > 0;
 
@@ -151,6 +172,7 @@ app.get('/', requireLogin, (req, res) => {
     todaySales: todayFinancials.sales, todayProfit: todayFinancials.profit,
     weeklySales: weekFinancials.sales, weeklyProfit: weekFinancials.profit,
     monthlySales: monthFinancials.sales, monthlyProfit: monthFinancials.profit,
+    paymentByMethod, paymentByMethodMonthSum, paymentByMethodAllTimeSum,
     vapidPublicKey, pushSubscribed
   });
 });

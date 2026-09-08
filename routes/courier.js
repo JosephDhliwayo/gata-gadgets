@@ -53,4 +53,45 @@ router.post('/', (req, res) => {
   res.redirect('/courier?success=' + encodeURIComponent(`$${amount.toFixed(2)} collection recorded.`));
 });
 
+router.get('/:id/edit', (req, res) => {
+  const collection = db.prepare('SELECT * FROM courier_collections WHERE id = ?').get(req.params.id);
+  if (!collection) return res.status(404).render('errors/404', { title: 'Not Found' });
+  res.render('courier/edit', { title: 'Edit Courier Collection', collection, error: null });
+});
+
+router.post('/:id', (req, res) => {
+  const collection = db.prepare('SELECT * FROM courier_collections WHERE id = ?').get(req.params.id);
+  if (!collection) return res.status(404).render('errors/404', { title: 'Not Found' });
+
+  const amount = Math.round((parseFloat(req.body.amount) || 0) * 100) / 100;
+  const note = (req.body.note || '').trim() || null;
+
+  const rerender = (error) => res.status(400).render('courier/edit', {
+    title: 'Edit Courier Collection', error,
+    collection: { ...collection, amount: req.body.amount, note: req.body.note }
+  });
+
+  if (amount <= 0) {
+    return rerender('Enter an amount greater than $0.');
+  }
+
+  // Editing shouldn't require deleting first — figure out how much room is available for the
+  // new amount by adding this record's current amount back to the balance before comparing.
+  const balance = getCourierBalance(db);
+  const roomAvailable = Math.round((balance.balance + collection.amount) * 100) / 100;
+  if (amount > roomAvailable) {
+    return rerender(`Amount ($${amount.toFixed(2)}) exceeds what's available to collect ($${roomAvailable.toFixed(2)}).`);
+  }
+
+  db.prepare('UPDATE courier_collections SET amount = ?, note = ? WHERE id = ?').run(amount, note, req.params.id);
+  res.redirect('/courier?success=' + encodeURIComponent('Collection updated.'));
+});
+
+router.post('/:id/delete', (req, res) => {
+  const collection = db.prepare('SELECT * FROM courier_collections WHERE id = ?').get(req.params.id);
+  if (!collection) return res.redirect('/courier');
+  db.prepare('DELETE FROM courier_collections WHERE id = ?').run(req.params.id);
+  res.redirect('/courier?success=' + encodeURIComponent(`$${collection.amount.toFixed(2)} collection deleted — added back to the courier balance.`));
+});
+
 module.exports = router;

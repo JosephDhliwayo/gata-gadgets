@@ -87,6 +87,33 @@
   </div>
 </div>
 
+<div class="card">
+  <h3 class="mt-0">Revenue by Payment Method</h3>
+  <p class="muted" style="margin-top:-8px;">Completed sales revenue by how it was paid — a split-payment receipt counts toward each method it actually used.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Method</th><th class="num">This Month</th><th class="num">All Time</th><th class="num">Share (All Time)</th></tr></thead>
+    <tbody>
+      <% paymentByMethod.forEach(p => { %>
+        <% const pct = paymentByMethodAllTimeSum > 0 ? Math.round((p.allTimeTotal / paymentByMethodAllTimeSum) * 1000) / 10 : 0; %>
+        <tr>
+          <td><%= p.label %></td>
+          <td class="num">$<%= p.monthTotal.toFixed(2) %></td>
+          <td class="num">$<%= p.allTimeTotal.toFixed(2) %></td>
+          <td class="num"><%= pct.toFixed(1) %>%</td>
+        </tr>
+      <% }) %>
+      <tr style="font-weight:700; border-top:2px solid var(--border);">
+        <td>Total</td>
+        <td class="num">$<%= paymentByMethodMonthSum.toFixed(2) %></td>
+        <td class="num">$<%= paymentByMethodAllTimeSum.toFixed(2) %></td>
+        <td class="num">100%</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
 <div class="grid grid-2">
   <div class="card">
     <h3 class="mt-0">Low Stock Alerts</h3>

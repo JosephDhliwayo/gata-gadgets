@@ -47,7 +47,7 @@
   <h3 class="mt-0">Withdrawal History</h3>
   <div class="table-wrap">
   <table>
-    <thead><tr><th>Date</th><th>Amount</th><th>Note</th><th>Recorded By</th></tr></thead>
+    <thead><tr><th>Date</th><th>Amount</th><th>Note</th><th>Recorded By</th><th class="no-print"></th></tr></thead>
     <tbody>
       <% withdrawals.forEach(w => { %>
         <tr>
@@ -55,10 +55,18 @@
           <td class="num">$<%= w.amount.toFixed(2) %></td>
           <td><%= w.note || '-' %></td>
           <td><%= w.withdrawn_by_name %></td>
+          <td class="no-print">
+            <div class="actions-row" style="margin-top:0;">
+              <a class="btn small outline" href="/ecocash/<%= w.id %>/edit">Edit</a>
+              <form method="POST" action="/ecocash/<%= w.id %>/delete" onsubmit="return confirm('Delete this withdrawal? The amount will be added back to the Ecocash balance.');">
+                <button class="btn small danger" type="submit">Delete</button>
+              </form>
+            </div>
+          </td>
         </tr>
       <% }) %>
       <% if (withdrawals.length === 0) { %>
-        <tr><td colspan="4" class="muted">No withdrawals recorded yet.</td></tr>
+        <tr><td colspan="5" class="muted">No withdrawals recorded yet.</td></tr>
       <% } %>
     </tbody>
   </table>
