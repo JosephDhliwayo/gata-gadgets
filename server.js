@@ -145,21 +145,24 @@ app.get('/', requireLogin, (req, res) => {
   const paymentMethodLabels = { cash: 'Cash', bank_transfer: 'Bank Transfer', ecocash_usd: 'Ecocash USD', courier: 'Courier' };
   const paymentByMethodRows = db.prepare(`
     SELECT rp.payment_method,
+      COALESCE(SUM(CASE WHEN date(r.created_at) = date(?) THEN rp.amount ELSE 0 END), 0) AS day_total,
       COALESCE(SUM(CASE WHEN date(r.created_at) BETWEEN date(?) AND date(?) THEN rp.amount ELSE 0 END), 0) AS month_total,
       COALESCE(SUM(rp.amount), 0) AS all_time_total
     FROM receipt_payments rp JOIN receipts r ON r.id = rp.receipt_id
     WHERE r.status = 'completed'
     GROUP BY rp.payment_method
-  `).all(monthStart, today);
+  `).all(today, monthStart, today);
   const paymentByMethod = Object.keys(paymentMethodLabels).map(method => {
     const row = paymentByMethodRows.find(r => r.payment_method === method);
     return {
       method,
       label: paymentMethodLabels[method],
+      dayTotal: row ? row.day_total : 0,
       monthTotal: row ? row.month_total : 0,
       allTimeTotal: row ? row.all_time_total : 0
     };
   });
+  const paymentByMethodDaySum = Math.round(paymentByMethod.reduce((s, p) => s + p.dayTotal, 0) * 100) / 100;
   const paymentByMethodMonthSum = Math.round(paymentByMethod.reduce((s, p) => s + p.monthTotal, 0) * 100) / 100;
   const paymentByMethodAllTimeSum = Math.round(paymentByMethod.reduce((s, p) => s + p.allTimeTotal, 0) * 100) / 100;
 
@@ -172,7 +175,7 @@ app.get('/', requireLogin, (req, res) => {
     todaySales: todayFinancials.sales, todayProfit: todayFinancials.profit,
     weeklySales: weekFinancials.sales, weeklyProfit: weekFinancials.profit,
     monthlySales: monthFinancials.sales, monthlyProfit: monthFinancials.profit,
-    paymentByMethod, paymentByMethodMonthSum, paymentByMethodAllTimeSum,
+    paymentByMethod, paymentByMethodDaySum, paymentByMethodMonthSum, paymentByMethodAllTimeSum,
     vapidPublicKey, pushSubscribed
   });
 });
