@@ -13,7 +13,7 @@
         <strong><%= c.name %></strong>
         <span class="pill pill-muted" style="margin-left:6px;"><%= c.role %></span>
         <% if (!c.active) { %><span class="pill pill-muted">disabled</span><% } %>
-        <div class="chat-preview"><%= c.last_message ? c.last_message : 'No messages yet — say hello.' %></div>
+        <div class="chat-preview"><%= c.last_message ? c.last_message : 'No messages yet. Say hello.' %></div>
       </div>
       <div style="text-align:right; flex-shrink:0;">
         <% if (c.unread_count > 0) { %><span class="nav-badge" style="background:var(--pink);"><%= c.unread_count %></span><% } %>

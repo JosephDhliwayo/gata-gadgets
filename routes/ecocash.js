@@ -91,7 +91,7 @@ router.post('/:id/delete', (req, res) => {
   const withdrawal = db.prepare('SELECT * FROM ecocash_withdrawals WHERE id = ?').get(req.params.id);
   if (!withdrawal) return res.redirect('/ecocash');
   db.prepare('DELETE FROM ecocash_withdrawals WHERE id = ?').run(req.params.id);
-  res.redirect('/ecocash?success=' + encodeURIComponent(`$${withdrawal.amount.toFixed(2)} withdrawal deleted — added back to the Ecocash balance.`));
+  res.redirect('/ecocash?success=' + encodeURIComponent(`$${withdrawal.amount.toFixed(2)} withdrawal deleted. Added back to the Ecocash balance.`));
 });
 
 module.exports = router;

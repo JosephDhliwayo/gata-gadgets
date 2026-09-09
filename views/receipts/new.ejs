@@ -47,7 +47,7 @@
 
   <div class="card">
     <h3 class="mt-0">Items</h3>
-    <p class="muted" style="margin-top:-6px;">Search by product name or SKU. To give a negotiated price, enter a Discount amount — the catalog price itself is fixed.</p>
+    <p class="muted" style="margin-top:-6px;">Search by product name or SKU. To give a negotiated price, enter a Discount amount; the catalog price itself is fixed.</p>
     <div class="line-item-row line-item-header muted" style="font-size:0.78rem; text-transform:uppercase; font-weight:600;">
       <div>Product</div><div>Qty</div><div>Catalog Price</div><div>Discount</div><div>Line Total</div><div></div>
     </div>
@@ -103,7 +103,7 @@
     <h3 class="mt-0">Payment</h3>
     <div class="field">
       <label>Payment Method(s)</label>
-      <p class="muted" style="margin:2px 0 8px; font-size:0.8rem;">A customer can split one sale across two or more payment methods — just add another row and enter each portion.</p>
+      <p class="muted" style="margin:2px 0 8px; font-size:0.8rem;">A customer can split one sale across two or more payment methods: just add another row and enter each portion.</p>
       <div id="payment-rows">
         <% const paymentMethodOptions = [
           ['cash', 'Cash'], ['bank_transfer', 'Bank Transfer'], ['ecocash_usd', 'Ecocash USD'], ['courier', 'Courier']
@@ -130,7 +130,7 @@
       <button type="button" class="btn small secondary" id="add-payment-btn">+ Add Payment Method</button>
       <div id="payment-summary" class="muted" style="font-size:0.85rem; margin-top:8px;"></div>
       <div id="courier-hint" class="muted" style="font-size:0.8rem; margin-top:4px; display:none; color:var(--warning);">
-        Courier is a credit sale — the courier portion goes out now, and shows as an outstanding trade receivable until an admin marks it collected.
+        Courier is a credit sale: the courier portion goes out now, and shows as an outstanding trade receivable until an admin marks it collected.
       </div>
     </div>
     <div class="field" id="courier-destination-field" style="display:none;">

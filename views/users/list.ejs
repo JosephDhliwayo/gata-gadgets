@@ -33,7 +33,7 @@
 </div>
 
 <div class="card">
-  <h3 class="mt-0">Top Performers — Sales</h3>
+  <h3 class="mt-0">Top Performers: Sales</h3>
   <p class="muted" style="margin-top:-8px; font-size:0.8rem;">Gross sales, ranked by this month's profit.</p>
   <% if (topPerformers.length === 0) { %>
     <p class="muted">No receipts captured yet.</p>
@@ -57,7 +57,7 @@
 </div>
 
 <div class="card">
-  <h3 class="mt-0">Top Performers — Profit</h3>
+  <h3 class="mt-0">Top Performers: Profit</h3>
   <p class="muted" style="margin-top:-8px; font-size:0.8rem;">Gross profit (revenue minus cost of goods, net of returns), ranked by this month.</p>
   <% if (topPerformers.length === 0) { %>
     <p class="muted">No receipts captured yet.</p>
@@ -138,7 +138,7 @@
           </td>
           <td>
             <% if (u.id !== currentUser.id) { %>
-              <form method="POST" action="/users/<%= u.id %>/delete" onsubmit="return confirm('Permanently delete this user? This cannot be undone. Only allowed if they have no sales/activity on record — otherwise disable them instead.');">
+              <form method="POST" action="/users/<%= u.id %>/delete" onsubmit="return confirm('Permanently delete this user? This cannot be undone. Only allowed if they have no sales/activity on record; otherwise disable them instead.');">
                 <button class="btn small danger" type="submit">Delete</button>
               </form>
             <% } %>

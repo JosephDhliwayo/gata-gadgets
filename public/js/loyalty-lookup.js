@@ -23,7 +23,7 @@
           : `${data.name}: ${data.tier} tier · ${data.points} pts · ${data.purchase_count} past purchase(s)`;
         hint.style.display = 'block';
       } else {
-        hint.textContent = 'New customer — a loyalty profile will be created for this sale.';
+        hint.textContent = 'New customer: a loyalty profile will be created for this sale.';
         hint.style.display = 'block';
       }
     } catch (e) { hint.style.display = 'none'; }

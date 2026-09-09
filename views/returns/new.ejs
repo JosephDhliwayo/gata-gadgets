@@ -9,7 +9,7 @@
 <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
 
 <% if (items.length === 0) { %>
-  <div class="alert alert-warning">There is nothing left to return on this receipt — every item has already been returned or is part of a pending request.</div>
+  <div class="alert alert-warning">There is nothing left to return on this receipt. Every item has already been returned or is part of a pending request.</div>
   <a class="btn outline" href="/receipts/<%= receipt.id %>">Back to Receipt</a>
 <% } else { %>
 <form method="POST" action="/returns">

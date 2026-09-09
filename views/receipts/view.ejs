@@ -40,7 +40,7 @@
   const courierPayment = payments.find(p => p.payment_method === 'courier');
 %>
 <% if (courierPayment) { %>
-  <div class="alert alert-warning no-print">This sale includes a credit portion via courier — <strong>$<%= courierPayment.amount.toFixed(2) %></strong> was added to the courier balance to be collected.</div>
+  <div class="alert alert-warning no-print">This sale includes a credit portion via courier: <strong>$<%= courierPayment.amount.toFixed(2) %></strong> was added to the courier balance to be collected.</div>
 <% } %>
 
 <div class="receipt-print">

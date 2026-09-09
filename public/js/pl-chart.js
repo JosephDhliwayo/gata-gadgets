@@ -44,11 +44,11 @@
     ).join('');
 
     const salesPoints = sales.map((v, i) =>
-      `<circle cx="${xScale(i).toFixed(1)}" cy="${yScale(v).toFixed(1)}" r="3" fill="#7c3aed"><title>${escapeXml(labels[i])} — Sales: $${v.toFixed(2)}</title></circle>`
+      `<circle cx="${xScale(i).toFixed(1)}" cy="${yScale(v).toFixed(1)}" r="3" fill="#7c3aed"><title>${escapeXml(labels[i])}: Sales $${v.toFixed(2)}</title></circle>`
     ).join('');
 
     const profitPoints = profit.map((v, i) =>
-      `<circle cx="${xScale(i).toFixed(1)}" cy="${yScale(v).toFixed(1)}" r="3" fill="${v >= 0 ? '#16a34a' : '#dc2626'}"><title>${escapeXml(labels[i])} — Profit: $${v.toFixed(2)}</title></circle>`
+      `<circle cx="${xScale(i).toFixed(1)}" cy="${yScale(v).toFixed(1)}" r="3" fill="${v >= 0 ? '#16a34a' : '#dc2626'}"><title>${escapeXml(labels[i])}: Profit $${v.toFixed(2)}</title></circle>`
     ).join('');
 
     return `

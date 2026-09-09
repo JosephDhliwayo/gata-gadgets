@@ -93,13 +93,13 @@
 
     const diff = Math.round((currentTotal - allocated) * 100) / 100;
     if (Math.abs(diff) < 0.005) {
-      paymentSummaryEl.textContent = `Allocated ${money(allocated)} of ${money(currentTotal)} — balanced.`;
+      paymentSummaryEl.textContent = `Allocated ${money(allocated)} of ${money(currentTotal)}: balanced.`;
       paymentSummaryEl.style.color = 'var(--success)';
     } else if (diff > 0) {
-      paymentSummaryEl.textContent = `Allocated ${money(allocated)} of ${money(currentTotal)} — ${money(diff)} remaining.`;
+      paymentSummaryEl.textContent = `Allocated ${money(allocated)} of ${money(currentTotal)}: ${money(diff)} remaining.`;
       paymentSummaryEl.style.color = 'var(--warning)';
     } else {
-      paymentSummaryEl.textContent = `Allocated ${money(allocated)} of ${money(currentTotal)} — ${money(-diff)} over.`;
+      paymentSummaryEl.textContent = `Allocated ${money(allocated)} of ${money(currentTotal)}: ${money(-diff)} over.`;
       paymentSummaryEl.style.color = 'var(--danger)';
     }
 
@@ -188,7 +188,7 @@
         discountInput.disabled = true;
         priceInput.value = '';
         qtyInput.removeAttribute('max');
-        hintEl.textContent = searchInput.value ? 'No matching product — pick one from the list.' : '';
+        hintEl.textContent = searchInput.value ? 'No matching product: pick one from the list.' : '';
       }
       recalc();
     }

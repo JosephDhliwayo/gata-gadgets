@@ -103,7 +103,7 @@
 
 <div class="card no-print">
   <div class="page-header" style="margin-bottom:8px;">
-    <h3 class="mt-0" style="margin-bottom:0;">Profit by User — Daily / Weekly / Monthly</h3>
+    <h3 class="mt-0" style="margin-bottom:0;">Profit by User: Daily / Weekly / Monthly</h3>
   </div>
   <form method="GET" action="/reports/performance" class="form-row" style="margin-bottom:16px;">
     <input type="hidden" name="from" value="<%= from %>">
@@ -120,7 +120,7 @@
   </form>
 
   <% if (userSeries) { %>
-    <p class="muted" style="margin-top:-8px;">Gross profit (revenue minus cost of goods, net of that user's own approved returns) for <strong><%= selectedUserName %></strong> — not reduced by business-wide operating expenses.</p>
+    <p class="muted" style="margin-top:-8px;">Gross profit (revenue minus cost of goods, net of that user's own approved returns) for <strong><%= selectedUserName %></strong>, not reduced by business-wide operating expenses.</p>
     <div class="pl-tabs">
       <button type="button" class="pl-tab active" data-granularity="daily">Daily</button>
       <button type="button" class="pl-tab" data-granularity="weekly">Weekly</button>

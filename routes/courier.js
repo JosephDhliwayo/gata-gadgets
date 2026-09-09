@@ -91,7 +91,7 @@ router.post('/:id/delete', (req, res) => {
   const collection = db.prepare('SELECT * FROM courier_collections WHERE id = ?').get(req.params.id);
   if (!collection) return res.redirect('/courier');
   db.prepare('DELETE FROM courier_collections WHERE id = ?').run(req.params.id);
-  res.redirect('/courier?success=' + encodeURIComponent(`$${collection.amount.toFixed(2)} collection deleted — added back to the courier balance.`));
+  res.redirect('/courier?success=' + encodeURIComponent(`$${collection.amount.toFixed(2)} collection deleted. Added back to the courier balance.`));
 });
 
 module.exports = router;
