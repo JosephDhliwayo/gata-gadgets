@@ -251,6 +251,21 @@ a:hover { text-decoration: underline; }
 .pl-swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
 .pl-chart-scroll { overflow-x: auto; }
 
+.cash-breakdown-strip { display: flex; flex-wrap: wrap; gap: 12px; }
+.cash-chip {
+  flex: 1;
+  min-width: 130px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  text-align: center;
+}
+.cash-chip-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 700; }
+.cash-chip-value { font-size: 1.35rem; font-weight: 700; color: var(--navy); margin-top: 4px; }
+.cash-chip-total { background: linear-gradient(135deg, var(--purple), var(--pink)); border: none; }
+.cash-chip-total .cash-chip-label, .cash-chip-total .cash-chip-value { color: #fff; }
+
 table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
 th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
 th { color: var(--text-muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.4px; }

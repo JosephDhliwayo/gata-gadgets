@@ -70,6 +70,23 @@
 </div>
 
 <div class="card">
+  <h3 class="mt-0">Today's Cash Breakdown</h3>
+  <p class="muted" style="margin-top:-8px; font-size:0.8rem;">How much has come in today through each payment method — just a live snapshot, nothing to mark as collected here, and it starts fresh again tomorrow.</p>
+  <div class="cash-breakdown-strip">
+    <% paymentByMethod.forEach(p => { %>
+      <div class="cash-chip">
+        <div class="cash-chip-label"><%= p.label %></div>
+        <div class="cash-chip-value">$<%= p.dayTotal.toFixed(2) %></div>
+      </div>
+    <% }) %>
+    <div class="cash-chip cash-chip-total">
+      <div class="cash-chip-label">Total Today</div>
+      <div class="cash-chip-value">$<%= paymentByMethodDaySum.toFixed(2) %></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
   <div class="page-header" style="margin-bottom:8px;">
     <h3 class="mt-0" style="margin-bottom:0;">Profit &amp; Loss Trend</h3>
     <div class="pl-tabs">
