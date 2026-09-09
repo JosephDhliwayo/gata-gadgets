@@ -74,6 +74,30 @@ CREATE TABLE IF NOT EXISTS receipt_payments (
   created_at TEXT NOT NULL DEFAULT (datetime('now', '+2 hours'))
 );
 
+CREATE TABLE IF NOT EXISTS quotations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  quotation_number TEXT NOT NULL UNIQUE,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  customer_name TEXT,
+  customer_phone TEXT,
+  subtotal REAL NOT NULL DEFAULT 0,
+  total REAL NOT NULL DEFAULT 0,
+  notes TEXT,
+  valid_until TEXT,
+  status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','converted','expired')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now', '+2 hours'))
+);
+
+CREATE TABLE IF NOT EXISTS quotation_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  quotation_id INTEGER NOT NULL REFERENCES quotations(id),
+  product_id INTEGER REFERENCES products(id),
+  product_name TEXT NOT NULL,
+  quantity INTEGER NOT NULL,
+  unit_price REAL NOT NULL,
+  line_total REAL NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS stock_adjustments (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   product_id INTEGER NOT NULL REFERENCES products(id),

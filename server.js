@@ -26,6 +26,7 @@ const ecocashRoutes = require('./routes/ecocash');
 const leaveRoutes = require('./routes/leave');
 const discountRoutes = require('./routes/discounts');
 const courierRoutes = require('./routes/courier');
+const quotationRoutes = require('./routes/quotations');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -103,6 +104,7 @@ app.use('/ecocash', ecocashRoutes);
 app.use('/leave', leaveRoutes);
 app.use('/discounts', discountRoutes);
 app.use('/courier', courierRoutes);
+app.use('/quotations', quotationRoutes);
 
 app.get('/', requireLogin, (req, res) => {
   if (req.session.user.role !== 'admin') {

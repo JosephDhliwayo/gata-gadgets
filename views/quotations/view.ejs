@@ -1,0 +1,47 @@
+<%- include('../partials/header') %>
+<div class="page-header no-print">
+  <h1>Quotation <%= quotation.quotation_number %></h1>
+  <div class="actions-row" style="margin-top:0;">
+    <a class="btn" href="/quotations/<%= quotation.id %>/pdf">Download PDF</a>
+    <button class="btn outline" onclick="window.print()">Print</button>
+  </div>
+</div>
+
+<div class="receipt-print">
+  <h2>GATA GADGETS</h2>
+  <p class="center muted">Quotation</p>
+  <p class="center muted"><%= quotation.quotation_number %><br><%= formatDateTime(quotation.created_at) %></p>
+  <hr>
+  <p>
+    Quoted To: <%= quotation.customer_name || 'Walk-in Customer' %><br>
+    <% if (quotation.customer_phone) { %>Phone: <%= quotation.customer_phone %><br><% } %>
+    Created By: <%= quotation.created_by_name %>
+    <% if (quotation.valid_until) { %><br>Valid Until: <%= formatDate(quotation.valid_until) %><% } %>
+  </p>
+  <table>
+    <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Total</th></tr></thead>
+    <tbody>
+      <% items.forEach(it => { %>
+        <tr>
+          <td><%= it.product_name %></td>
+          <td class="num"><%= it.quantity %></td>
+          <td class="num">$<%= it.unit_price.toFixed(2) %></td>
+          <td class="num">$<%= it.line_total.toFixed(2) %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <table class="totals">
+    <tr><td>Subtotal</td><td class="text-right">$<%= quotation.subtotal.toFixed(2) %></td></tr>
+    <tr><td class="grand">Total</td><td class="text-right grand">$<%= quotation.total.toFixed(2) %></td></tr>
+  </table>
+  <% if (quotation.notes) { %>
+    <p class="muted" style="margin-top:16px; white-space:pre-wrap;"><%= quotation.notes %></p>
+  <% } %>
+  <p class="center muted" style="margin-top:20px;">This is a price quotation, not a tax invoice.</p>
+</div>
+
+<div class="actions-row no-print">
+  <a class="btn outline" href="/quotations">Back to Quotations</a>
+</div>
+<%- include('../partials/footer') %>

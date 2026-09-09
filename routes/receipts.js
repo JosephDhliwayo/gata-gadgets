@@ -2,6 +2,7 @@ const express = require('express');
 const db = require('../db/database');
 const { requireLogin, requireAdmin } = require('../middleware/auth');
 const { nowHarare } = require('../lib/time');
+const { streamInvoicePDF } = require('../lib/pdf');
 
 const router = express.Router();
 
@@ -268,6 +269,22 @@ router.get('/:id', (req, res) => {
     WHERE dr.receipt_id = ?
   `).get(req.params.id);
   res.render('receipts/view', { title: `Receipt ${receipt.receipt_number}`, receipt, items, payments, discountRequest });
+});
+
+router.get('/:id/invoice.pdf', (req, res) => {
+  const receipt = db.prepare(`
+    SELECT r.*, u.name AS cashier_name
+    FROM receipts r
+    JOIN users u ON u.id = r.user_id
+    WHERE r.id = ?
+  `).get(req.params.id);
+  if (!receipt) return res.status(404).render('errors/404', { title: 'Not Found' });
+  if (req.session.user.role !== 'admin' && receipt.user_id !== req.session.user.id) {
+    return res.status(403).render('errors/403', { title: 'Access Denied' });
+  }
+  const items = db.prepare('SELECT * FROM receipt_items WHERE receipt_id = ?').all(req.params.id);
+  const payments = db.prepare('SELECT * FROM receipt_payments WHERE receipt_id = ? ORDER BY id').all(req.params.id);
+  streamInvoicePDF(res, receipt, items, payments);
 });
 
 router.post('/:id/void', requireAdmin, (req, res) => {

@@ -2,6 +2,7 @@
 <div class="page-header no-print">
   <h1>Receipt <%= receipt.receipt_number %></h1>
   <div class="actions-row" style="margin-top:0;">
+    <a class="btn" href="/receipts/<%= receipt.id %>/invoice.pdf">Download Invoice</a>
     <button class="btn outline" onclick="window.print()">Print</button>
     <% if (currentUser.id === receipt.user_id && receipt.status === 'completed') { %>
       <a class="btn secondary" href="/returns/new/<%= receipt.id %>">Request Return</a>

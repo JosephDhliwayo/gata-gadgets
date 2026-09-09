@@ -52,6 +52,7 @@
         <a href="/receipts/new">New Receipt</a>
       <% } %>
       <a href="/returns">Returns</a>
+      <a href="/quotations">Quotations</a>
       <a href="/leave">Leave<% if (currentUser.role === 'admin' && pendingLeaveCount > 0) { %><span class="nav-badge"><%= pendingLeaveCount %></span><% } %></a>
       <a href="/discounts">Discounts<% if (currentUser.role === 'admin' && pendingDiscountCount > 0) { %><span class="nav-badge"><%= pendingDiscountCount %></span><% } %></a>
       <a href="/chat">Chat<% if (unreadChatCount > 0) { %><span class="nav-badge"><%= unreadChatCount %></span><% } %></a>
