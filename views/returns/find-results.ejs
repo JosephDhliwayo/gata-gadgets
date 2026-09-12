@@ -1,0 +1,36 @@
+<%- include('../partials/header') %>
+<div class="page-header">
+  <div>
+    <h1>Find a Receipt</h1>
+    <p class="subtitle"><%= results.length %> completed sale<%= results.length === 1 ? '' : 's' %> matched "<%= q %>".</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Receipt #</th><th>Customer</th><th>Cashier</th><th class="num">Total</th><th>Date</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% results.forEach(r => { %>
+        <tr>
+          <td><%= r.receipt_number %></td>
+          <td><%= r.customer_name || 'Walk-in' %><% if (r.customer_phone) { %><br><span class="muted"><%= r.customer_phone %></span><% } %></td>
+          <td><%= r.cashier_name %></td>
+          <td class="num">$<%= r.total.toFixed(2) %></td>
+          <td><%= formatDateTime(r.created_at) %></td>
+          <td><a class="btn small" href="/returns/new/<%= r.id %>">Request Return</a></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<div class="actions-row">
+  <a class="btn outline" href="/returns">Back to Returns</a>
+</div>
+<%- include('../partials/footer') %>

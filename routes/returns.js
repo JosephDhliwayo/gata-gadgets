@@ -19,11 +19,35 @@ function getReturnableItems(receiptId) {
 }
 
 router.get('/find', (req, res) => {
-  const receiptNumber = (req.query.receipt_number || '').trim();
-  if (!receiptNumber) return res.redirect('/returns');
-  const receipt = db.prepare(`SELECT id FROM receipts WHERE receipt_number = ? AND status = 'completed'`).get(receiptNumber);
-  if (!receipt) return res.redirect(`/returns?notfound=${encodeURIComponent(receiptNumber)}`);
-  res.redirect(`/returns/new/${receipt.id}`);
+  const q = (req.query.q || '').trim();
+  if (!q) return res.redirect('/returns');
+
+  const like = `%${q}%`;
+  const results = db.prepare(`
+    SELECT DISTINCT r.id, r.receipt_number, r.customer_name, r.customer_phone, r.total, r.created_at,
+      u.name AS cashier_name
+    FROM receipts r
+    JOIN users u ON u.id = r.user_id
+    LEFT JOIN receipt_items ri ON ri.receipt_id = r.id
+    WHERE r.status = 'completed'
+      AND (
+        r.receipt_number LIKE ?
+        OR r.customer_name LIKE ?
+        OR r.customer_phone LIKE ?
+        OR ri.product_name LIKE ?
+        OR CAST(r.total AS TEXT) LIKE ?
+      )
+    ORDER BY r.created_at DESC
+    LIMIT 50
+  `).all(like, like, like, like, like);
+
+  if (results.length === 0) {
+    return res.redirect(`/returns?notfound=${encodeURIComponent(q)}`);
+  }
+  if (results.length === 1) {
+    return res.redirect(`/returns/new/${results[0].id}`);
+  }
+  res.render('returns/find-results', { title: 'Find a Receipt', q, results });
 });
 
 router.get('/new/:receiptId', (req, res) => {

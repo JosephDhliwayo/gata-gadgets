@@ -8,12 +8,12 @@
 
 <div class="card">
   <h3 class="mt-0">Start a Return</h3>
-  <p class="muted">Look up any completed sale by its receipt number, even one another cashier processed.</p>
+  <p class="muted">Search any completed sale by receipt number, customer name or phone, product name, or price, even one another cashier processed.</p>
   <% if (notFound) { %>
-    <div class="alert alert-error">No completed receipt found with number "<%= notFound %>".</div>
+    <div class="alert alert-error">No completed receipt matched "<%= notFound %>".</div>
   <% } %>
   <form method="GET" action="/returns/find" class="actions-row" style="margin-top:0;">
-    <input type="text" name="receipt_number" placeholder="e.g. GG-20260912..." required style="flex:1; min-width:200px;">
+    <input type="text" name="q" placeholder="Receipt #, customer, product, or price..." required style="flex:1; min-width:200px;">
     <button class="btn" type="submit">Find Receipt</button>
   </form>
 </div>
