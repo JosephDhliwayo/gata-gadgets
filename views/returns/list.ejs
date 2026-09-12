@@ -7,6 +7,18 @@
 </div>
 
 <div class="card">
+  <h3 class="mt-0">Start a Return</h3>
+  <p class="muted">Look up any completed sale by its receipt number, even one another cashier processed.</p>
+  <% if (notFound) { %>
+    <div class="alert alert-error">No completed receipt found with number "<%= notFound %>".</div>
+  <% } %>
+  <form method="GET" action="/returns/find" class="actions-row" style="margin-top:0;">
+    <input type="text" name="receipt_number" placeholder="e.g. GG-20260912..." required style="flex:1; min-width:200px;">
+    <button class="btn" type="submit">Find Receipt</button>
+  </form>
+</div>
+
+<div class="card">
   <div class="actions-row" style="margin-top:0;">
     <a class="btn small <%= status === '' ? 'secondary' : 'outline' %>" href="/returns">All</a>
     <a class="btn small <%= status === 'pending' ? 'secondary' : 'outline' %>" href="/returns?status=pending">Pending</a>

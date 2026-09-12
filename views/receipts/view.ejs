@@ -4,7 +4,7 @@
   <div class="actions-row" style="margin-top:0;">
     <a class="btn" href="/receipts/<%= receipt.id %>/invoice.pdf">Download Invoice</a>
     <button class="btn outline" onclick="window.print()">Print</button>
-    <% if (currentUser.id === receipt.user_id && receipt.status === 'completed') { %>
+    <% if (receipt.status === 'completed') { %>
       <a class="btn secondary" href="/returns/new/<%= receipt.id %>">Request Return</a>
     <% } %>
     <% if (currentUser.role === 'admin' && receipt.status !== 'void') { %>
@@ -33,9 +33,6 @@
 
 <% if (receipt.status === 'void') { %>
   <div class="alert alert-warning no-print">This receipt has been voided. Items were returned to stock.</div>
-<% } %>
-<% if (currentUser.id !== receipt.user_id && receipt.status === 'completed') { %>
-  <div class="alert alert-warning no-print">Only <%= receipt.cashier_name %>, the cashier who captured this sale, can request a return for it.</div>
 <% } %>
 <%
   const courierPayment = payments.find(p => p.payment_method === 'courier');

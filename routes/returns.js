@@ -18,13 +18,23 @@ function getReturnableItems(receiptId) {
   `).all(receiptId);
 }
 
+router.get('/find', (req, res) => {
+  const receiptNumber = (req.query.receipt_number || '').trim();
+  if (!receiptNumber) return res.redirect('/returns');
+  const receipt = db.prepare(`SELECT id FROM receipts WHERE receipt_number = ? AND status = 'completed'`).get(receiptNumber);
+  if (!receipt) return res.redirect(`/returns?notfound=${encodeURIComponent(receiptNumber)}`);
+  res.redirect(`/returns/new/${receipt.id}`);
+});
+
 router.get('/new/:receiptId', (req, res) => {
-  const receipt = db.prepare('SELECT * FROM receipts WHERE id = ?').get(req.params.receiptId);
+  // Any staff member or admin may request a return for any completed sale, not just the
+  // cashier who originally rang it up — the original owner may be off shift or the customer
+  // returns days later. Admin still has to approve/reject, so this doesn't weaken any control.
+  const receipt = db.prepare(`
+    SELECT r.*, u.name AS cashier_name FROM receipts r JOIN users u ON u.id = r.user_id WHERE r.id = ?
+  `).get(req.params.receiptId);
   if (!receipt) return res.status(404).render('errors/404', { title: 'Not Found' });
 
-  if (receipt.user_id !== req.session.user.id) {
-    return res.status(403).render('errors/403', { title: 'Access Denied' });
-  }
   if (receipt.status !== 'completed') {
     return res.status(400).render('errors/403', { title: 'Not Returnable' });
   }
@@ -35,13 +45,11 @@ router.get('/new/:receiptId', (req, res) => {
 
 router.post('/', (req, res) => {
   const receiptId = parseInt(req.body.receipt_id, 10);
-  const receipt = db.prepare('SELECT * FROM receipts WHERE id = ?').get(receiptId);
+  const receipt = db.prepare(`
+    SELECT r.*, u.name AS cashier_name FROM receipts r JOIN users u ON u.id = r.user_id WHERE r.id = ?
+  `).get(receiptId);
   if (!receipt) return res.status(404).render('errors/404', { title: 'Not Found' });
 
-  // Ownership rule: only the user who captured the original sale may request its return.
-  if (receipt.user_id !== req.session.user.id) {
-    return res.status(403).render('errors/403', { title: 'Access Denied' });
-  }
   if (receipt.status !== 'completed') {
     return res.status(400).render('errors/403', { title: 'Not Returnable' });
   }
@@ -125,7 +133,8 @@ router.get('/', (req, res) => {
     LIMIT 300
   `).all(...params);
 
-  res.render('returns/list', { title: 'Sales Returns', requests, isAdmin, status });
+  const notFound = req.query.notfound ? String(req.query.notfound) : null;
+  res.render('returns/list', { title: 'Sales Returns', requests, isAdmin, status, notFound });
 });
 
 router.get('/:id', (req, res) => {
