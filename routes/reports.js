@@ -69,6 +69,107 @@ router.get('/sales', (req, res) => {
   });
 });
 
+// Every line item sold for products matching the search (by name or SKU), with the cashier and
+// customer on each receipt, so an admin can trace where and by whom a product was sold.
+router.get('/product-sales', (req, res) => {
+  const q = (req.query.q || '').trim();
+  const from = req.query.from || '';
+  const to = req.query.to || '';
+
+  let lines = [];
+  if (q) {
+    const like = `%${q}%`;
+    const clauses = ["r.status = 'completed'", '(ri.product_name LIKE ? OR p.sku LIKE ?)'];
+    const params = [like, like];
+    if (from) { clauses.push('date(r.created_at) >= date(?)'); params.push(from); }
+    if (to) { clauses.push('date(r.created_at) <= date(?)'); params.push(to); }
+    lines = db.prepare(`
+      SELECT ri.product_name, ri.quantity, ri.unit_price, ri.line_total, p.sku,
+        r.id AS receipt_id, r.receipt_number, r.created_at, r.customer_name, r.customer_phone,
+        u.name AS cashier_name
+      FROM receipt_items ri
+      JOIN receipts r ON r.id = ri.receipt_id
+      JOIN users u ON u.id = r.user_id
+      LEFT JOIN products p ON p.id = ri.product_id
+      WHERE ${clauses.join(' AND ')}
+      ORDER BY r.created_at DESC
+    `).all(...params);
+  }
+
+  const totals = lines.reduce((acc, l) => {
+    acc.qty += l.quantity;
+    acc.revenue += l.line_total;
+    return acc;
+  }, { qty: 0, revenue: 0 });
+
+  const cashierMap = new Map();
+  lines.forEach(l => {
+    if (!cashierMap.has(l.cashier_name)) cashierMap.set(l.cashier_name, { cashier_name: l.cashier_name, qty: 0, revenue: 0 });
+    const c = cashierMap.get(l.cashier_name);
+    c.qty += l.quantity;
+    c.revenue += l.line_total;
+  });
+  const byCashier = [...cashierMap.values()].sort((a, b) => b.revenue - a.revenue);
+
+  res.render('reports/product-sales', { title: 'Product Sales', q, from, to, lines, totals, byCashier });
+});
+
+const PAYMENT_METHODS = [
+  ['cash', 'Cash'], ['bank_transfer', 'Bank'], ['ecocash_usd', 'Ecocash'], ['courier', 'Courier']
+];
+
+// One day's sales split per cashier, with each cashier's takings broken down by payment method.
+router.get('/daily-sales', (req, res) => {
+  const date = req.query.date || nowHarare().toISOString().slice(0, 10);
+
+  const rows = db.prepare(`
+    SELECT r.user_id, u.name AS cashier_name, rp.payment_method, SUM(rp.amount) AS amount
+    FROM receipt_payments rp
+    JOIN receipts r ON r.id = rp.receipt_id
+    JOIN users u ON u.id = r.user_id
+    WHERE r.status = 'completed' AND date(r.created_at) = date(?)
+    GROUP BY r.user_id, rp.payment_method
+  `).all(date);
+
+  const counts = db.prepare(`
+    SELECT user_id, COUNT(*) AS receipt_count FROM receipts
+    WHERE status = 'completed' AND date(created_at) = date(?)
+    GROUP BY user_id
+  `).all(date);
+
+  const emptyMethods = () => Object.fromEntries(PAYMENT_METHODS.map(([m]) => [m, 0]));
+  const cashierMap = new Map();
+  rows.forEach(r => {
+    if (!cashierMap.has(r.user_id)) {
+      cashierMap.set(r.user_id, { cashier_name: r.cashier_name, receipt_count: 0, methods: emptyMethods(), total: 0 });
+    }
+    const c = cashierMap.get(r.user_id);
+    if (r.payment_method in c.methods) c.methods[r.payment_method] += r.amount;
+    c.total += r.amount;
+  });
+  counts.forEach(c => { if (cashierMap.has(c.user_id)) cashierMap.get(c.user_id).receipt_count = c.receipt_count; });
+  const byCashier = [...cashierMap.values()].sort((a, b) => b.total - a.total);
+
+  const totals = byCashier.reduce((acc, c) => {
+    acc.receipt_count += c.receipt_count;
+    acc.total += c.total;
+    PAYMENT_METHODS.forEach(([m]) => { acc.methods[m] += c.methods[m]; });
+    return acc;
+  }, { receipt_count: 0, total: 0, methods: emptyMethods() });
+
+  const receipts = db.prepare(`
+    SELECT r.*, u.name AS cashier_name,
+      (SELECT GROUP_CONCAT(rp.payment_method) FROM receipt_payments rp WHERE rp.receipt_id = r.id) AS methods
+    FROM receipts r JOIN users u ON u.id = r.user_id
+    WHERE r.status = 'completed' AND date(r.created_at) = date(?)
+    ORDER BY r.created_at DESC
+  `).all(date);
+
+  res.render('reports/daily-sales', {
+    title: 'Daily Sales', date, byCashier, totals, receipts, PAYMENT_METHODS
+  });
+});
+
 router.get('/stock-valuation', (req, res) => {
   const products = db.prepare(`
     SELECT *, (quantity * cost_price) AS value_at_cost, (quantity * selling_price) AS value_at_retail

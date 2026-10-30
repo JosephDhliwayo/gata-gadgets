@@ -23,10 +23,31 @@ router.get('/lookup', (req, res) => {
 });
 
 router.get('/', requireAdmin, (req, res) => {
-  const customers = listCustomersWithLoyalty(db);
+  const q = (req.query.q || '').trim();
+  const allCustomers = listCustomersWithLoyalty(db);
   const tierCounts = TIERS.reduce((acc, t) => ({ ...acc, [t.name]: 0 }), { Pending: 0 });
-  customers.forEach(c => { tierCounts[c.tier] += 1; });
-  res.render('customers/list', { title: 'Customer Loyalty', customers, tierCounts, TIERS });
+  allCustomers.forEach(c => { tierCounts[c.tier] += 1; });
+
+  // Searching matches receipts directly by the name/phone typed on them, so walk-in customers
+  // who never got a profile (no phone entered) still turn up with all their receipts.
+  let customers = allCustomers;
+  let matchingReceipts = [];
+  if (q) {
+    const needle = q.toLowerCase();
+    customers = allCustomers.filter(c =>
+      (c.name || '').toLowerCase().includes(needle) || (c.phone || '').includes(q)
+    );
+    const like = `%${q}%`;
+    matchingReceipts = db.prepare(`
+      SELECT r.*, u.name AS cashier_name FROM receipts r
+      JOIN users u ON u.id = r.user_id
+      LEFT JOIN customers c ON c.id = r.customer_id
+      WHERE r.customer_name LIKE ? OR r.customer_phone LIKE ? OR c.name LIKE ?
+      ORDER BY r.created_at DESC
+    `).all(like, like, like);
+  }
+
+  res.render('customers/list', { title: 'Customer Loyalty', customers, tierCounts, TIERS, q, matchingReceipts });
 });
 
 router.get('/:id', requireAdmin, (req, res) => {

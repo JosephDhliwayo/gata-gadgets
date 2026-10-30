@@ -14,18 +14,58 @@ function getCategories() {
   `).all().map(r => r.category);
 }
 
+const LAST_RESTOCKED = `(SELECT MAX(sa.created_at) FROM stock_adjustments sa
+  WHERE sa.product_id = p.id AND sa.type = 'restock') AS last_restocked_at`;
+
 router.get('/', (req, res) => {
   const q = (req.query.q || '').trim();
   let products;
   if (q) {
     const like = `%${q}%`;
     products = db.prepare(
-      `SELECT * FROM products WHERE active = 1 AND (name LIKE ? OR sku LIKE ? OR category LIKE ?) ORDER BY name`
+      `SELECT p.*, ${LAST_RESTOCKED} FROM products p WHERE p.active = 1 AND (p.name LIKE ? OR p.sku LIKE ? OR p.category LIKE ?) ORDER BY p.name`
     ).all(like, like, like);
   } else {
-    products = db.prepare('SELECT * FROM products WHERE active = 1 ORDER BY name').all();
+    products = db.prepare(`SELECT p.*, ${LAST_RESTOCKED} FROM products p WHERE p.active = 1 ORDER BY p.name`).all();
   }
   res.render('inventory/list', { title: 'Inventory', products, q });
+});
+
+// Log of every stock movement (restocks, corrections, damage, returns), filterable by product
+// and date, so admins can see when stock was added and by whom.
+router.get('/history', (req, res) => {
+  const q = (req.query.q || '').trim();
+  const productId = req.query.product_id ? parseInt(req.query.product_id, 10) : null;
+  const type = req.query.type || '';
+  const from = req.query.from || '';
+  const to = req.query.to || '';
+
+  const clauses = [];
+  const params = [];
+  if (productId) { clauses.push('sa.product_id = ?'); params.push(productId); }
+  if (q) { clauses.push('(p.name LIKE ? OR p.sku LIKE ?)'); params.push(`%${q}%`, `%${q}%`); }
+  if (type) { clauses.push('sa.type = ?'); params.push(type); }
+  if (from) { clauses.push('date(sa.created_at) >= date(?)'); params.push(from); }
+  if (to) { clauses.push('date(sa.created_at) <= date(?)'); params.push(to); }
+  const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+
+  const entries = db.prepare(`
+    SELECT sa.*, p.name AS product_name, p.sku, u.name AS recorded_by_name
+    FROM stock_adjustments sa
+    JOIN products p ON p.id = sa.product_id
+    JOIN users u ON u.id = sa.recorded_by
+    ${where}
+    ORDER BY sa.created_at DESC, sa.id DESC
+    LIMIT 500
+  `).all(...params);
+
+  const product = productId ? db.prepare('SELECT * FROM products WHERE id = ?').get(productId) : null;
+  const unitsAdded = entries.filter(e => e.quantity_change > 0).reduce((s, e) => s + e.quantity_change, 0);
+  const unitsRemoved = entries.filter(e => e.quantity_change < 0).reduce((s, e) => s - e.quantity_change, 0);
+
+  res.render('inventory/history', {
+    title: 'Stock History', entries, product, productId, q, type, from, to, unitsAdded, unitsRemoved
+  });
 });
 
 // Appends the given search term (if any) as a ?q= query string, so admin actions taken from a

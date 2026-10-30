@@ -1,0 +1,62 @@
+<%- include('../partials/header') %>
+<div class="page-header">
+  <div>
+    <h1>Stock History<% if (product) { %>: <%= product.name %><% } %></h1>
+    <p class="subtitle">When stock was added or adjusted, and by whom.</p>
+  </div>
+  <a class="btn outline" href="/inventory">Back to Inventory</a>
+</div>
+
+<div class="card">
+  <form method="GET" action="/inventory/history" class="form-row" style="margin-bottom:0;">
+    <% if (productId) { %>
+      <input type="hidden" name="product_id" value="<%= productId %>">
+    <% } else { %>
+      <div class="field" style="flex:2;"><label for="q">Product</label><input type="text" id="q" name="q" value="<%= q %>" placeholder="Name or SKU (blank for all)"></div>
+    <% } %>
+    <div class="field">
+      <label for="type">Type</label>
+      <select id="type" name="type">
+        <% [['', 'All'], ['restock', 'Restock'], ['correction', 'Correction'], ['damage', 'Damage'], ['return', 'Return']].forEach(([v, label]) => { %>
+          <option value="<%= v %>" <%= type === v ? 'selected' : '' %>><%= label %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field"><label for="from">From</label><input type="date" id="from" name="from" value="<%= from %>"></div>
+    <div class="field"><label for="to">To</label><input type="date" id="to" name="to" value="<%= to %>"></div>
+    <div class="field" style="flex:0; align-self:flex-end;"><button class="btn secondary" type="submit">Filter</button></div>
+    <% if (productId) { %>
+      <div class="field" style="flex:0; align-self:flex-end;"><a class="btn outline" href="/inventory/history">All Products</a></div>
+    <% } %>
+  </form>
+</div>
+
+<div class="grid grid-4">
+  <div class="stat"><div class="label">Units Added</div><div class="value accent">+<%= unitsAdded %></div></div>
+  <div class="stat"><div class="label">Units Removed</div><div class="value danger">-<%= unitsRemoved %></div></div>
+  <% if (product) { %><div class="stat"><div class="label">On Hand Now</div><div class="value"><%= product.quantity %></div></div><% } %>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Date</th><th>Product</th><th>Type</th><th class="num">Change</th><th>Note</th><th>By</th></tr></thead>
+    <tbody>
+      <% const typePills = { restock: 'pill-success', correction: 'pill-warning', damage: 'pill-danger', return: 'pill-muted' }; %>
+      <% entries.forEach(e => { %>
+        <tr>
+          <td><%= formatDateTime(e.created_at) %></td>
+          <td><a href="/inventory/history?product_id=<%= e.product_id %>"><%= e.product_name %></a> <span class="muted">(<%= e.sku %>)</span></td>
+          <td><span class="pill <%= typePills[e.type] || 'pill-muted' %>"><%= e.type %></span></td>
+          <td class="num"><%= e.quantity_change > 0 ? '+' : '' %><%= e.quantity_change %></td>
+          <td><%= e.note || '-' %></td>
+          <td><%= e.recorded_by_name %></td>
+        </tr>
+      <% }) %>
+      <% if (entries.length === 0) { %><tr><td colspan="6" class="muted">No stock movements found.</td></tr><% } %>
+    </tbody>
+  </table>
+  </div>
+  <% if (entries.length === 500) { %><p class="muted">Showing the latest 500 entries. Narrow the filter to see older ones.</p><% } %>
+</div>
+<%- include('../partials/footer') %>

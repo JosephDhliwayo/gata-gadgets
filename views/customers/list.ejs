@@ -22,6 +22,48 @@
 </div>
 
 <div class="card">
+  <form method="GET" action="/customers" class="form-row" style="margin-bottom:0;">
+    <div class="field" style="flex:2;">
+      <label for="q">Search Customer</label>
+      <input type="text" id="q" name="q" value="<%= q %>" placeholder="Customer name or phone">
+    </div>
+    <div class="field" style="flex:0; align-self:flex-end;">
+      <button class="btn secondary" type="submit">Search</button>
+    </div>
+    <% if (q) { %>
+      <div class="field" style="flex:0; align-self:flex-end;"><a class="btn outline" href="/customers">Clear</a></div>
+    <% } %>
+  </form>
+</div>
+
+<% if (q) { %>
+  <div class="card">
+    <h3 class="mt-0">Receipts for "<%= q %>"</h3>
+    <p class="muted" style="margin-top:-8px;"><%= matchingReceipts.length %> receipt(s), $<%= matchingReceipts.filter(r => r.status === 'completed').reduce((s, r) => s + r.total, 0).toFixed(2) %> in completed sales.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Receipt #</th><th>Date</th><th>Customer</th><th>Phone</th><th>Cashier</th><th class="num">Total</th><th>Status</th></tr></thead>
+      <tbody>
+        <% matchingReceipts.forEach(r => { %>
+          <tr>
+            <td><a href="/receipts/<%= r.id %>"><%= r.receipt_number %></a></td>
+            <td><%= formatDateTime(r.created_at) %></td>
+            <td><%= r.customer_name || '-' %></td>
+            <td><%= r.customer_phone || '-' %></td>
+            <td><%= r.cashier_name %></td>
+            <td class="num">$<%= r.total.toFixed(2) %></td>
+            <td><span class="pill <%= r.status === 'void' ? 'pill-danger' : 'pill-success' %>"><%= r.status %></span></td>
+          </tr>
+        <% }) %>
+        <% if (matchingReceipts.length === 0) { %><tr><td colspan="7" class="muted">No receipts found for that customer.</td></tr><% } %>
+      </tbody>
+    </table>
+    </div>
+  </div>
+<% } %>
+
+<div class="card">
+  <% if (q) { %><h3 class="mt-0">Matching Loyalty Profiles</h3><% } %>
   <div class="table-wrap">
   <table>
     <thead>
@@ -42,7 +84,9 @@
           <td><%= c.last_purchase_at ? formatDateTime(c.last_purchase_at) : '-' %></td>
         </tr>
       <% }) %>
-      <% if (customers.length === 0) { %>
+      <% if (customers.length === 0 && q) { %>
+        <tr><td colspan="7" class="muted">No loyalty profile matches that search.</td></tr>
+      <% } else if (customers.length === 0) { %>
         <tr><td colspan="7" class="muted">No customers yet. A customer profile is created automatically the first time a phone number is entered on a receipt.</td></tr>
       <% } %>
     </tbody>

@@ -31,7 +31,7 @@
       <thead><tr><th>Product</th><th class="num">Qty Sold</th><th class="num">Revenue</th></tr></thead>
       <tbody>
         <% byProduct.forEach(p => { %>
-          <tr><td><%= p.product_name %></td><td class="num"><%= p.qty_sold %></td><td class="num">$<%= p.revenue.toFixed(2) %></td></tr>
+          <tr><td><a href="/reports/product-sales?q=<%= encodeURIComponent(p.product_name) %>&from=<%= from %>&to=<%= to %>"><%= p.product_name %></a></td><td class="num"><%= p.qty_sold %></td><td class="num">$<%= p.revenue.toFixed(2) %></td></tr>
         <% }) %>
         <% if (byProduct.length === 0) { %><tr><td colspan="3" class="muted">No sales in this period.</td></tr><% } %>
       </tbody>

@@ -1,0 +1,84 @@
+<%- include('../partials/header') %>
+<div class="page-header no-print">
+  <div>
+    <h1>Daily Sales</h1>
+    <p class="subtitle">One day's sales per cashier, split by Cash, Bank, Ecocash and Courier.</p>
+  </div>
+  <button class="btn outline" onclick="window.print()">Print</button>
+</div>
+
+<div class="card no-print">
+  <form method="GET" action="/reports/daily-sales" class="form-row" style="margin-bottom:0;">
+    <div class="field"><label for="date">Date</label><input type="date" id="date" name="date" value="<%= date %>"></div>
+    <div class="field" style="flex:0; align-self:flex-end;"><button class="btn secondary" type="submit">Show</button></div>
+  </form>
+</div>
+
+<p class="muted">Date: <%= formatDate(date) %></p>
+
+<div class="grid grid-4">
+  <% PAYMENT_METHODS.forEach(([m, label]) => { %>
+    <div class="stat"><div class="label"><%= label %></div><div class="value">$<%= totals.methods[m].toFixed(2) %></div></div>
+  <% }) %>
+</div>
+<div class="grid grid-4">
+  <div class="stat"><div class="label">Total Sales</div><div class="value accent">$<%= totals.total.toFixed(2) %></div></div>
+  <div class="stat"><div class="label">Receipts</div><div class="value"><%= totals.receipt_count %></div></div>
+</div>
+
+<div class="card">
+  <h3 class="mt-0">By Cashier</h3>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Cashier</th><th class="num">Receipts</th>
+        <% PAYMENT_METHODS.forEach(([, label]) => { %><th class="num"><%= label %></th><% }) %>
+        <th class="num">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% byCashier.forEach(c => { %>
+        <tr>
+          <td><%= c.cashier_name %></td><td class="num"><%= c.receipt_count %></td>
+          <% PAYMENT_METHODS.forEach(([m]) => { %><td class="num">$<%= c.methods[m].toFixed(2) %></td><% }) %>
+          <td class="num"><strong>$<%= c.total.toFixed(2) %></strong></td>
+        </tr>
+      <% }) %>
+      <% if (byCashier.length === 0) { %>
+        <tr><td colspan="<%= PAYMENT_METHODS.length + 3 %>" class="muted">No sales on this day.</td></tr>
+      <% } else { %>
+        <tr style="font-weight:700; border-top:2px solid var(--border);">
+          <td>Total</td><td class="num"><%= totals.receipt_count %></td>
+          <% PAYMENT_METHODS.forEach(([m]) => { %><td class="num">$<%= totals.methods[m].toFixed(2) %></td><% }) %>
+          <td class="num">$<%= totals.total.toFixed(2) %></td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3 class="mt-0">Receipts</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Receipt #</th><th>Time</th><th>Cashier</th><th>Customer</th><th>Paid By</th><th class="num">Total</th></tr></thead>
+    <tbody>
+      <% const methodLabels = Object.fromEntries(PAYMENT_METHODS); %>
+      <% receipts.forEach(r => { %>
+        <tr>
+          <td><a href="/receipts/<%= r.id %>"><%= r.receipt_number %></a></td>
+          <td><%= formatTime(r.created_at) %></td>
+          <td><%= r.cashier_name %></td>
+          <td><%= r.customer_name || '-' %></td>
+          <td><%= (r.methods || '').split(',').filter(Boolean).map(m => methodLabels[m] || m).join(' + ') || '-' %></td>
+          <td class="num">$<%= r.total.toFixed(2) %></td>
+        </tr>
+      <% }) %>
+      <% if (receipts.length === 0) { %><tr><td colspan="6" class="muted">No receipts on this day.</td></tr><% } %>
+    </tbody>
+  </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -4,7 +4,10 @@
     <h1>Inventory</h1>
     <p class="subtitle">Manage products, pricing and stock levels.</p>
   </div>
-  <a class="btn" href="/inventory/new<%= q ? '?q=' + encodeURIComponent(q) : '' %>">+ Add Product</a>
+  <div class="actions-row" style="margin-top:0;">
+    <a class="btn outline" href="/inventory/history">Stock History</a>
+    <a class="btn" href="/inventory/new<%= q ? '?q=' + encodeURIComponent(q) : '' %>">+ Add Product</a>
+  </div>
 </div>
 
 <div class="card">
@@ -25,7 +28,7 @@
     <thead>
       <tr>
         <th>SKU</th><th>Name</th><th>Category</th>
-        <th class="num">Cost</th><th class="num">Price</th><th class="num">On Hand</th><th class="num">Reorder At</th><th></th>
+        <th class="num">Cost</th><th class="num">Price</th><th class="num">On Hand</th><th class="num">Reorder At</th><th>Last Restocked</th><th></th>
       </tr>
     </thead>
     <tbody>
@@ -41,6 +44,7 @@
             <% if (p.quantity <= p.reorder_level) { %><span class="pill pill-warning">Low</span><% } %>
           </td>
           <td class="num"><%= p.reorder_level %></td>
+          <td><a href="/inventory/history?product_id=<%= p.id %>"><%= p.last_restocked_at ? formatDateTime(p.last_restocked_at) : 'History' %></a></td>
           <td>
             <div class="actions-row" style="margin-top:0;">
               <a class="btn small outline" href="/inventory/<%= p.id %>/edit<%= q ? '?q=' + encodeURIComponent(q) : '' %>">Edit</a>
@@ -58,7 +62,7 @@
         </tr>
       <% }) %>
       <% if (products.length === 0) { %>
-        <tr><td colspan="8" class="muted">No products found.</td></tr>
+        <tr><td colspan="9" class="muted">No products found.</td></tr>
       <% } %>
     </tbody>
   </table>
