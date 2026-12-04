@@ -33,7 +33,7 @@
 
 <div class="grid grid-4">
   <div class="stat"><div class="label">Units Added</div><div class="value accent">+<%= unitsAdded %></div></div>
-  <div class="stat"><div class="label">Units Removed</div><div class="value danger">-<%= unitsRemoved %></div></div>
+  <div class="stat"><div class="label">Units Removed</div><div class="value danger"><%= unitsRemoved ? `-${unitsRemoved}` : 0 %></div></div>
   <% if (product) { %><div class="stat"><div class="label">On Hand Now</div><div class="value"><%= product.quantity %></div></div><% } %>
 </div>
 
